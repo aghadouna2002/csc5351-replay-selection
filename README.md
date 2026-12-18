@@ -1,18 +1,70 @@
-# Improving Replay Buffer Selection for Class-Incremental Learning Using Uncertainty Stratification and Feature Diversity
+# Replay buffer selection for class-incremental learning
 
-CSC5351 Computational Neural Networks — final project · Ayman Ghadouna, Louay Abrame · Al Akhawayn University in Ifrane
+**Ayman Ghadouna and Louay Abrame** · CSC5351 Computational Neural Networks · Al Akhawayn University in Ifrane
 
-[Paper (PDF)](documentation/paper/CSC5351_Final_Paper.pdf) · [Word source](documentation/paper/CSC5351_Final_Paper.docx) · [Presentation](documentation/presentation/CSC5351_Final_Presentation.pdf) · [Slide clarifications](documentation/presentation/README.md)
+[Paper (PDF)](documentation/paper/CSC5351_Final_Paper.pdf) · [Word source](documentation/paper/CSC5351_Final_Paper.docx) · [Presentation](documentation/presentation/CSC5351_Final_Presentation.pdf) · [Methods](documentation/METHODS.md) · [Reproduction guide](documentation/REPRODUCIBILITY.md)
 
-When a replay buffer can hold only a few images per class, *which* images to keep matters. We split each class into
-four uncertainty strata (augmentation entropy: low ≤ 33rd percentile < mid ≤ 67th < high ≤ 95th < extreme), fill the
-buffer with a mix over strata that never stores the most uncertain 5% — fixed, or **budget-adaptive** — and test whether
-diverse picks (K-means, k-center) inside strata help. We compare against Rainbow Memory, uncertainty filtering,
-speed-based sampling and TEAL on Split CIFAR-10 (pilot) and Split CIFAR-100 (main study), with DER++ and label-noise checks
-and seed-paired significance tests.
+**Which two images should a classifier remember from each class?** On Split CIFAR-100, we ranked examples by uncertainty within each class and tested how the choice of stored images affected accuracy after ten tasks.
+
+At two slots per class, our adaptive mix gained **0.85 percentage points** over random replay on the reduced model, winning on all five seeds. Its lead over the fixed mix was only **0.14 points**. We found no reliable advantage to changing the weights with the budget.
+
+![Paired accuracy gains at two, five and ten slots. The extreme-first rule loses at every budget, reaching a loss of 10.72 points on the full model. Both mixes show smaller positive mean gains.](documentation/replay_gains.png)
+
+The largest loss came at ten slots per class on the full model. Prioritizing the most uncertain 5% lowered accuracy from **24.71% to 13.98%**. The policy fills any shortage from nearby ranks. See [how the quotas work](documentation/METHODS.md#from-scores-to-slots) and [the source data for the figure](documentation/REPRODUCIBILITY.md#trace-the-paper-to-the-data).
+
+## Verify the submission
+
+From the repository root, run the standard-library check with Python 3.12. No dataset or GPU is required.
+
+```bash
+python src/verify_results.py
+```
+
+The checker verifies 268 archived runs against the experiment configurations, including task-level metrics and paired gains. For independent statistical checks and the figure, use a virtual environment.
+
+```bash
+python -m pip install scipy statsmodels matplotlib
+python src/verify_statistics.py
+python src/scripts/plot_replay_gains.py
+```
+
+The [reproduction guide](documentation/REPRODUCIBILITY.md) lists the tested package versions, explains each CSV field and gives separate Bash and PowerShell instructions for training.
+
+## Training environment
+
+| Setting | Reduced model · exp02–05 | Full model · exp07 |
+|---|---|---|
+| Hardware | Two-core Xeon CPU | NVIDIA RTX 5060 |
+| Model | ResNet-18, 20 base filters, 1.11 M parameters | ResNet-18, 64 base filters, 11.22 M parameters |
+| Training images per class | 200, fixed subsample | 500, full training set |
+| Epochs per task | 2 | 5 |
+| Scoring passes | 4 | 8 |
+| Mixed precision | bfloat16 | float16 |
+| Recorded runs | 172 | 96 |
+| Approximate time per run | 4 minutes | 17 minutes |
+
+Both settings use SGD with learning rate 0.03 and momentum 0.9. A full ER batch after task 1 contains 32 new images and 32 replay draws. We kept the pilot’s optimizer settings fixed while changing selection rules. [Selection rules and hyperparameters](documentation/METHODS.md#training-choices) explain the choices.
+
+## Experiments
+
+The notebooks follow the paper. Each training experiment has a results folder. Experiment 06 analyzes the CPU runs. [Data preparation](data/README.md) covers both datasets. No experiment calls a language model. The [prompts folder](prompts/README.md) explains why and records [AI assistance](prompts/genai_use.md).
+
+| Exp | Paper | Question | Data | Prompts | Notebook | Config | Results |
+|---|---|---|---|---|---|---|---|
+| exp01 | §III, §IV-A | Pilot with a small CNN | CIFAR-10, 1,000/class ([data](data/README.md)) | none ([why](prompts/README.md)) | [Open 01](notebooks/exp01_pilot_split_cifar10.ipynb) | in notebook | [Files 01](results/exp01_pilot_cifar10) |
+| exp02 | §IV-B–D | Strata and mixes (H1, H2) | CIFAR-100, 200/class | none | [Open 02](notebooks/exp02_cifar100_strata.ipynb) | [exp02](configs/exp02_cifar100_strata.json) | [Files 02](results/exp02_cifar100_strata) |
+| exp03 | §IV-D | Filter, Rainbow, SBS and TEAL | CIFAR-100, 200/class | none | [Open 03](notebooks/exp03_cifar100_baselines.ipynb) | [exp03](configs/exp03_cifar100_baselines.json) | [Files 03](results/exp03_cifar100_baselines) |
+| exp04 | §IV-E | Diversity within strata (H3) | CIFAR-100, 200/class | none | [Open 04](notebooks/exp04_cifar100_diversity.ipynb) | [exp04](configs/exp04_cifar100_diversity.json) | [Files 04](results/exp04_cifar100_diversity) |
+| exp05 | §IV-F | DER++ and label noise | CIFAR-100, 200/class | none | [Open 05](notebooks/exp05_cifar100_robustness.ipynb) | [exp05](configs/exp05_cifar100_robustness.json) | [Files 05](results/exp05_cifar100_robustness) |
+| exp06 | §IV-B–F, H | Paired tests and power | results of exp02–exp05 | none | [Open 06](notebooks/exp06_statistics.ipynb) | – | [Files 06](results/exp06_statistics) |
+| exp07 | §IV-G | Full ResNet-18 on GPU | CIFAR-100, 500/class | none | [Open 07](notebooks/exp07_cifar100_gpu.ipynb) | [exp07](configs/exp07_cifar100_gpu.json) | [Files 07](results/exp07_cifar100_gpu) |
+
+## Accuracy and paired gains
+
+Tables show mean final accuracy (%) after task ten. Parentheses give differences from matched random replay in percentage points. A dash means that setting was not run.
 
 <!-- RESULTS-SUMMARY -->
-## Headline results (Split CIFAR-100, reduced ResNet-18, final accuracy %, mean over seeds)
+### Reduced ResNet-18 on CPU
 
 | Rule | 2 / class (M = 200) | 5 / class (M = 500) | 10 / class (M = 1,000) | seeds |
 |---|---|---|---|---|
@@ -27,10 +79,10 @@ and seed-paired significance tests.
 | K-means | 8.99 (+1.33) | – | 6.14 (-3.31) | 3 |
 | k-center | 5.36 (-2.30) | – | 4.48 (-4.98) | 3 |
 
-Parentheses show gains over random in percentage points on matched seeds. For three-seed rules the random means are 7.66% and 9.45% at 2 and 10 per class. Fine-tune (no buffer): 2.83%; joint training on all classes: 13.34%. 172 runs in total; full tables, confidence intervals and tests in `results/exp06_statistics/`.
+Parentheses show gains over random in percentage points on matched seeds. For three-seed rules the random means are 7.66% and 9.45% at 2 and 10 per class. Fine-tuning reached 2.83% and joint training reached 13.34%. See the [full table](results/exp06_statistics/table2_cifar100_main.csv) and [paired tests](results/exp06_statistics/paired_tests_vs_random.csv).
 <!-- /RESULTS-SUMMARY -->
 
-### Full-scale check on a GPU (exp07: full ResNet-18, all 500 images/class, 5 epochs per task, 5 seeds, RTX 5060)
+### Full ResNet-18 on RTX 5060
 
 | Rule | 2 / class (M = 200) | 5 / class (M = 500) | 10 / class (M = 1,000) |
 |---|---|---|---|
@@ -42,57 +94,12 @@ Parentheses show gains over random in percentage points on matched seeds. For th
 | Fixed mix 25/50/25/0 | 12.85 (+0.74) | 18.66 (+0.68) | 25.58 (+0.87) |
 | Adaptive mix (ours) | 12.72 (+0.61) | 18.31 (+0.33) | 25.49 (+0.79) |
 
-Fine-tune 7.33%, joint 49.06%. 96 runs, ~17 min each. Replay used five seeds, fine-tuning and joint training used three. Not pooled with the CPU runs above; see `results/exp07_cifar100_gpu/`.
+Fine-tuning reached 7.33% and joint training reached 49.06%. Replay used five seeds and both controls used three. See the [paired tests](results/exp07_cifar100_gpu/paired_gains_vs_random.csv) and [worker logs](results/exp07_cifar100_gpu/logs).
 
-## Experiments
+## Limits on interpretation
 
-Experiment prefixes follow the order of the paper. Pairing uses shared seeds within each training setting. See [data sources](data/README.md) and [AI use](prompts/genai_use.md).
+- **Model scale.** The full run changes network width, training set size, epochs and scoring passes together. We can compare the rankings across settings, but cannot attribute the change to hardware or one hyperparameter.
+- **Evidence per rule.** The core comparison uses five seeds. Published-rule variants, diversity and robustness use three. The GPU runs cover the core rules only. The [published baselines](documentation/METHODS.md#published-comparisons) used longer schedules, so the paper compares changes within studies.
+- **Data and tuning.** The fixed cutoffs and ratios were chosen without a validation sweep. The [pilot folder](results/exp01_pilot_cifar10/README.md) contains reported summaries. The CIFAR-100 files include aggregate metrics and logs. The archive does not contain trained weights or per-image predictions.
 
-| Exp | Paper | Question | Data | Prompts | Notebook | Config | Results |
-|---|---|---|---|---|---|---|---|
-| exp01 | §III, §IV-A | Pilot: which strata, fixed mix, K-means (small CNN) | CIFAR-10, 1,000/class ([data](data/README.md)) | none ([why](prompts/README.md)) | [exp01_pilot_split_cifar10.ipynb](notebooks/exp01_pilot_split_cifar10.ipynb) | in notebook | [results/exp01_pilot_cifar10](results/exp01_pilot_cifar10) |
-| exp02 | §IV-B, §IV-C | Strata vs. budget (H1, H2); fixed vs. adaptive mix | CIFAR-100, 200/class | none | [exp02_cifar100_strata.ipynb](notebooks/exp02_cifar100_strata.ipynb) | [exp02](configs/exp02_cifar100_strata.json) | [results/exp02_cifar100_strata](results/exp02_cifar100_strata) |
-| exp03 | §IV-D | Published rules: filter 20%, Rainbow Memory, SBS, TEAL | CIFAR-100, 200/class | none | [exp03_cifar100_baselines.ipynb](notebooks/exp03_cifar100_baselines.ipynb) | [exp03](configs/exp03_cifar100_baselines.json) | [results/exp03_cifar100_baselines](results/exp03_cifar100_baselines) |
-| exp04 | §IV-E | Feature diversity on ResNet features (H3) | CIFAR-100, 200/class | none | [exp04_cifar100_diversity.ipynb](notebooks/exp04_cifar100_diversity.ipynb) | [exp04](configs/exp04_cifar100_diversity.json) | [results/exp04_cifar100_diversity](results/exp04_cifar100_diversity) |
-| exp05 | §IV-F | Robustness: DER++, 20% label noise | CIFAR-100, 200/class | none | [exp05_cifar100_robustness.ipynb](notebooks/exp05_cifar100_robustness.ipynb) | [exp05](configs/exp05_cifar100_robustness.json) | [results/exp05_cifar100_robustness](results/exp05_cifar100_robustness) |
-| exp06 | §IV-B–F, H | Paired tests, Holm correction and power for CPU runs | results of exp02–exp05 | none | [exp06_statistics.ipynb](notebooks/exp06_statistics.ipynb) | – | [results/exp06_statistics](results/exp06_statistics) |
-| exp07 | §IV-G | Full-scale check: core comparison with the full ResNet-18 on a GPU | CIFAR-100, 500/class | none | [exp07_cifar100_gpu.ipynb](notebooks/exp07_cifar100_gpu.ipynb) | [exp07](configs/exp07_cifar100_gpu.json) | [results/exp07_cifar100_gpu](results/exp07_cifar100_gpu) |
-
-
-## Reading the results
-
-The `*_only` rules prioritize one stratum and fill any shortfall from adjacent ranks. At the first task, a class may need 100 slots but have only 10 extreme examples in the CPU experiment. The results test this selection policy. They cannot tell us whether removing every extreme example would improve random replay.
-
-The pilot has [reported summaries](results/exp01_pilot_cifar10/README.md). Experiments 02–05 and 07 contain one row per run in `runs_w*.csv`. Each sequential run includes the task accuracy matrix `R`, final accuracy, forgetting, backward transfer, average incremental accuracy, timing and buffer diagnostics. Joint training has a single accuracy. Experiment 06 aggregates the CPU runs. The archive contains aggregate metrics and logs, without image-level predictions or trained weights.
-
-## Check the submitted results
-
-Use Python 3.12 in a fresh virtual environment. From the repository root, run
-
-```bash
-python -m pip install -r requirements.txt
-python src/verify_results.py
-python src/run_grid.py configs/exp00_smoke.json --device cpu
-```
-
-The verifier uses the archived CSV files and needs no image downloads. The smoke test trains on synthetic images and writes only to `results/exp00_smoke/`. To regenerate analysis tables and plots, run notebooks 02–07 in order. The optional task-1 diagnostic in 04 reads the archived table if the data are absent. Notebook 01 trains the pilot separately.
-
-## Reproduce training
-
-The following Bash commands use a separate directory so the runner does not skip the archived runs. Install a CUDA-enabled PyTorch build for GPU training.
-
-```bash
-WITH_CIFAR10=1 bash src/scripts/get_data.sh
-export REPLAYSEL_RESULTS=reruns
-python src/run_queue.py configs/schedule_cifar100.json --worker 0
-python src/run_grid.py configs/exp07_cifar100_gpu.json --device cuda
-unset REPLAYSEL_RESULTS
-```
-
-Use a CPU-only environment for the first training command to match the reduced-scale runs. The queue chooses CUDA when available. The original CPU grid used two workers with one thread each. The RTX 5060 runs used three workers. For parallel runs use distinct worker IDs for the queue or distinct `--shard k/n` values for the grid. A stopped queue can leave a claim in `reruns/.claims/`. Check that the relevant worker has exited before clearing an abandoned claim.
-
-The published GPU logs refer to `exp02_cifar100_strata`, the core experiment name used by the original GPU queue. The corresponding full-scale configuration and results are grouped under exp07 here. Training uses mixed precision, and results can vary with hardware and library versions. For a fresh notebook analysis, use a separate working copy with the new run files in the corresponding results folders.
-
-## Changes from the progress report
-
-We implemented the training loop in PyTorch and used a reduced ResNet-18 on a two-core CPU to compare all rules. The full ResNet-18 check covers the core comparison. We limited the extra baselines, diversity and robustness checks to three seeds. No validation set was used for tuning.
+The [presentation notes](documentation/presentation/README.md) explain rounding, seed counts and the interpretation of H2. See [additional limitations](documentation/REPRODUCIBILITY.md#limitations) before interpreting the results.
