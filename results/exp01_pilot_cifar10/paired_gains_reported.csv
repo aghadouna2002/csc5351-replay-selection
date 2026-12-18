@@ -1,0 +1,10 @@
+rule,gain_M100,gain_M500,source_M500,source_M100
+low_only,-0.6,-0.7,Table I means (rule - random),report text
+mid_only,-0.8,2.0,report text,report text
+high_only,-4.0,-2.1,report text,report text
+extreme_only,-8.3,-9.4,report text,report text
+mix_random,1.5,2.8,report text,report text
+drop5_random,0.5,3.3,report text,report text
+interval,1.7,-0.8,report text,report text
+kmeans,0.1,-2.6,report text,report text
+mix_kmeans,0.9,-0.6,report text,report text

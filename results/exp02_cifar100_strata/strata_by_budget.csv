@@ -1,0 +1,18 @@
+dataset,per_class,stratum,gain,ci_lo,ci_hi,n
+CIFAR-100,2,extreme,-2.196,-2.414,-1.978,5
+CIFAR-100,2,high,-1.122,-1.647,-0.597,5
+CIFAR-100,2,low,0.656,-0.716,2.028,5
+CIFAR-100,2,mid,0.14,-0.188,0.468,5
+CIFAR-100,5,extreme,-3.286,-4.282,-2.29,5
+CIFAR-100,10,extreme,-3.29,-4.261,-2.319,5
+CIFAR-100,10,high,-1.902,-3.218,-0.586,5
+CIFAR-100,10,low,0.8,0.141,1.459,5
+CIFAR-100,10,mid,0.386,-0.192,0.964,5
+CIFAR-10 (pilot),10,low,-0.6,,,5
+CIFAR-10 (pilot),50,low,-0.7,,,5
+CIFAR-10 (pilot),10,mid,-0.8,,,5
+CIFAR-10 (pilot),50,mid,2.0,,,5
+CIFAR-10 (pilot),10,high,-4.0,,,5
+CIFAR-10 (pilot),50,high,-2.1,,,5
+CIFAR-10 (pilot),10,extreme,-8.3,,,5
+CIFAR-10 (pilot),50,extreme,-9.4,,,5

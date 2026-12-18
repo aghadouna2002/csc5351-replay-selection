@@ -1,0 +1,17 @@
+# data (rebuild with src/scripts/get_data.sh + src/scripts/prepare_cifar_folder.py)
+data/raw/*
+!data/raw/README.md
+data/processed/*.npz
+# run bookkeeping
+results/.claims/
+*.tmp
+/logs/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.DS_Store
+~$*
+
+.venv/
+reruns/
+results/exp00_smoke/

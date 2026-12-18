@@ -1,0 +1,116 @@
+{
+  "description": "Priority order used for the CPU runs: the core comparison (random, extreme only, both mixes, bounds) and the single-stratum sweep for all five seeds, then the published-rule, diversity and robustness experiments seed by seed. The latter were run for seeds 0-2 only (seeds 3-4 deferred for CPU time).",
+  "order": [
+    {
+      "config": "configs/exp02_cifar100_strata.json",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "blocks": [
+        0,
+        1
+      ]
+    },
+    {
+      "config": "configs/exp02_cifar100_strata.json",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "blocks": [
+        2
+      ]
+    },
+    {
+      "config": "configs/exp03_cifar100_baselines.json",
+      "seeds": [
+        0
+      ],
+      "blocks": [
+        0
+      ]
+    },
+    {
+      "config": "configs/exp04_cifar100_diversity.json",
+      "seeds": [
+        0
+      ],
+      "blocks": [
+        0
+      ]
+    },
+    {
+      "config": "configs/exp05_cifar100_robustness.json",
+      "seeds": [
+        0
+      ],
+      "blocks": [
+        0,
+        1
+      ]
+    },
+    {
+      "config": "configs/exp03_cifar100_baselines.json",
+      "seeds": [
+        1
+      ],
+      "blocks": [
+        0
+      ]
+    },
+    {
+      "config": "configs/exp04_cifar100_diversity.json",
+      "seeds": [
+        1
+      ],
+      "blocks": [
+        0
+      ]
+    },
+    {
+      "config": "configs/exp05_cifar100_robustness.json",
+      "seeds": [
+        1
+      ],
+      "blocks": [
+        0,
+        1
+      ]
+    },
+    {
+      "config": "configs/exp03_cifar100_baselines.json",
+      "seeds": [
+        2
+      ],
+      "blocks": [
+        0
+      ]
+    },
+    {
+      "config": "configs/exp04_cifar100_diversity.json",
+      "seeds": [
+        2
+      ],
+      "blocks": [
+        0
+      ]
+    },
+    {
+      "config": "configs/exp05_cifar100_robustness.json",
+      "seeds": [
+        2
+      ],
+      "blocks": [
+        0,
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+q,rule,uncertainty_pct,misclassified
+2,kcenter,38.1,75.5
+2,kmeans,61.8,65.0
+2,random,49.6,57.0
+10,kcenter,53.1,80.3
+10,kmeans,53.4,65.0
+10,random,49.7,55.2

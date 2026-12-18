@@ -1,0 +1,111 @@
+{
+  "name": "exp07_cifar100_gpu",
+  "description": "Full-scale check on a GPU (RTX 5060, 96 runs): full ResNet-18 (11.2 M parameters), all 500 images per class, 5 epochs per task, 8 augmentations, 5 seeds; random, extreme only, fixed and adaptive mix at M = 200/500/1,000, single strata at 200 and 1,000, fine-tune and joint (3 seeds).",
+  "dataset": "cifar100",
+  "data_source": "npz",
+  "data_root": "data/processed",
+  "n_per_class": null,
+  "model": "resnet18",
+  "setting_tag": "c100_r18full_n500_e5",
+  "diag": true,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "hparams": {
+    "N_TASKS": 10,
+    "EPOCHS": 5,
+    "LR": 0.03,
+    "MOMENTUM": 0.9,
+    "BATCH": 32,
+    "MINIBATCH": 32,
+    "N_AUG": 8,
+    "CUTS": [
+      0.33,
+      0.67,
+      0.95
+    ],
+    "MIX": [
+      0.25,
+      0.5,
+      0.25,
+      0.0
+    ],
+    "ADAPTIVE_ANCHORS": [
+      [
+        2,
+        [
+          0.5,
+          0.5,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        10,
+        [
+          0.35,
+          0.5,
+          0.15,
+          0.0
+        ]
+      ],
+      [
+        50,
+        [
+          0.2,
+          0.5,
+          0.3,
+          0.0
+        ]
+      ]
+    ],
+    "SPEED_DROP_SLOW": 0.2,
+    "SPEED_DROP_FAST": 0.1,
+    "ALPHA": 0.1,
+    "BETA": 0.5,
+    "AMP": true,
+    "CHANNELS_LAST": true,
+    "JOINT_EPOCHS": 5
+  },
+  "blocks": [
+    {
+      "baselines": [
+        "finetune",
+        "joint"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "budgets": [
+        200,
+        500,
+        1000
+      ],
+      "rules": [
+        "random",
+        "extreme_only",
+        "mix_random",
+        "adaptive_mix"
+      ]
+    },
+    {
+      "budgets": [
+        200,
+        1000
+      ],
+      "rules": [
+        "low_only",
+        "mid_only",
+        "high_only"
+      ]
+    }
+  ]
+}

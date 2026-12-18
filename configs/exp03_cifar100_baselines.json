@@ -1,0 +1,86 @@
+{
+  "name": "exp03_cifar100_baselines",
+  "description": "Published selection rules on the same benchmark (ER): 20% filter, Rainbow Memory, speed-based sampling, TEAL.",
+  "dataset": "cifar100",
+  "data_source": "npz",
+  "data_root": "data/processed",
+  "n_per_class": 200,
+  "model": "resnet18_reduced",
+  "setting_tag": "c100_r18red_n200_e2",
+  "diag": true,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "hparams": {
+    "N_TASKS": 10,
+    "EPOCHS": 2,
+    "LR": 0.03,
+    "MOMENTUM": 0.9,
+    "BATCH": 32,
+    "MINIBATCH": 32,
+    "N_AUG": 4,
+    "CUTS": [
+      0.33,
+      0.67,
+      0.95
+    ],
+    "MIX": [
+      0.25,
+      0.5,
+      0.25,
+      0.0
+    ],
+    "ADAPTIVE_ANCHORS": [
+      [
+        2,
+        [
+          0.5,
+          0.5,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        10,
+        [
+          0.35,
+          0.5,
+          0.15,
+          0.0
+        ]
+      ],
+      [
+        50,
+        [
+          0.2,
+          0.5,
+          0.3,
+          0.0
+        ]
+      ]
+    ],
+    "SPEED_DROP_SLOW": 0.2,
+    "SPEED_DROP_FAST": 0.1,
+    "ALPHA": 0.1,
+    "BETA": 0.5,
+    "AMP": true,
+    "CHANNELS_LAST": true,
+    "JOINT_EPOCHS": 2
+  },
+  "blocks": [
+    {
+      "budgets": [
+        200,
+        1000
+      ],
+      "rules": [
+        "filter20_random",
+        "rainbow",
+        "speed",
+        "teal"
+      ]
+    }
+  ]
+}
